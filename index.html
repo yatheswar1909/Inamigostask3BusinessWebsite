@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coir-Tech | Interactive Blueprint Application</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Advanced Data Viz -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- GSAP for High-End Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Icons & Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --brand: #059669; --dark: #0f172a; }
+        body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; color: #334155; overflow-x: hidden; }
+        h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* Glassmorphism & UI Elements */
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .glass-dark { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        /* Custom Range Slider */
+        input[type=range] { -webkit-appearance: none; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #10b981; cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); border: 2px solid white; transition: transform 0.2s; }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: #334155; border-radius: 3px; }
+        
+        /* Interactive Step Menu Styles */
+        .step-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-left: 4px solid transparent; }
+        .step-btn.active { background: #f0fdf4; border-left-color: #10b981; box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05); }
+        .step-btn.active .step-num { background: #10b981; color: white; }
+        
+        /* Checklist Animation */
+        .checklist-item { opacity: 0; transform: translateX(20px); animation: slideIn 0.4s forwards; }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+
+        /* Loader Overlay */
+        #loader { position: fixed; inset: 0; background: #0f172a; z-index: 9999; display: flex; justify-content: center; items-center; transition: opacity 0.5s; flex-direction: column; align-items: center; justify-content: center; color: white;}
+        .spinner { width: 50px; height: 50px; border: 3px solid rgba(16, 185, 129, 0.3); border-radius: 50%; border-top-color: #10b981; animation: spin 1s ease-in-out infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Startup Loader -->
+    <div id="loader">
+        <div class="spinner mb-4"></div>
+        <h2 class="font-display text-2xl tracking-widest text-emerald-400">INITIALIZING BLUEPRINT</h2>
+    </div>
+
+    <!-- Floating Navigation -->
+    <nav class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-[95%] max-w-5xl glass rounded-full px-6 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-2 text-slate-900 font-display font-bold text-xl tracking-tight">
+            <i class="fa-solid fa-leaf text-emerald-500"></i> CoirTech<span class="text-emerald-600 font-light">OS</span>
+        </div>
+        <div class="hidden md:flex gap-6 font-semibold text-sm text-slate-600">
+            <a href="#process" class="hover:text-emerald-600 transition">Interactive Process</a>
+            <a href="#masterclass" class="hover:text-emerald-600 transition">Setup Masterclass</a>
+            <a href="#simulator" class="hover:text-emerald-600 transition">5-Year Engine</a>
+        </div>
+        <a href="#simulator" class="bg-slate-900 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-emerald-500 transition shadow-md">Run Simulation</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex items-center justify-center bg-slate-900 pt-20 overflow-hidden" id="hero">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1590059955431-7e8c33fa3fc4?auto=format&fit=crop&w=2000&q=80" alt="Background" class="w-full h-full object-cover opacity-20">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 text-center max-w-4xl px-4 flex flex-col items-center">
+            <div class="gsap-hero bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-8 backdrop-blur-sm">
+                Interactive B2B Business Model
+            </div>
+            <h1 class="gsap-hero text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-[1.1]">
+                Engineer Wealth from <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">Agricultural Neglect.</span>
+            </h1>
+            <p class="gsap-hero text-lg md:text-xl text-slate-300 max-w-2xl font-light leading-relaxed mb-10">
+                A data-driven, state-by-state execution engine for building a high-margin export manufacturing plant using wasted coconut husks in Eastern India.
+            </p>
+            <div class="gsap-hero flex gap-4">
+                <a href="#masterclass" class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-8 py-4 rounded-full font-bold transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                    Enter the Masterclass <i class="fa-solid fa-arrow-down"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Interactive Visual Process Map -->
+    <section id="process" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16 gsap-fade-up">
+                <h2 class="text-4xl font-display font-bold text-slate-900 mb-4">The Value Extraction Engine</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto">Hover over the industrial process nodes to see how raw waste is transformed into premium B2B commodities.</p>
+            </div>
+
+            <!-- Process Flow UI -->
+            <div class="relative bg-slate-50 rounded-3xl border border-slate-200 p-8 md:p-12 gsap-fade-up">
+                <div class="grid md:grid-cols-4 gap-4 relative z-10">
+                    
+                    <!-- Node 1 -->
+                    <div class="group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-emerald-400 transition-all cursor-crosshair">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-tractor"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">1. Aggregation</h3>
+                        <p class="text-sm text-slate-500">Collecting raw husks from farms in Odisha/WB at near-zero cost.</p>
+                        
+                        <!-- Tooltip Overlay -->
+                        <div class="absolute inset-0 bg-slate-900 text-white p-6 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center pointer-events-none">
+                            <span class="text-xs font-bold text-emerald-400 uppercase mb-1">Economics</span>
+                            <span class="text-sm font-light">Farmers burn this to clear space. Offering free removal guarantees supply.</span>
+                        </div>
+                    </div>
+
+                    <!-- Node 2 -->
+                    <div class="group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-emerald-400 transition-all cursor-crosshair">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-gears"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">2. Defibering</h3>
+                        <p class="text-sm text-slate-500">Crushers separate the long fibre bristles from the pith dust.</p>
+                        <div class="absolute inset-0 bg-slate-900 text-white p-6 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center pointer-events-none">
+                            <span class="text-xs font-bold text-emerald-400 uppercase mb-1">Output 1</span>
+                            <span class="text-sm font-light">Mattress-grade coir fibre. Sold to domestic upholstery B2B markets.</span>
+                        </div>
+                    </div>
+
+                    <!-- Node 3 -->
+                    <div class="group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-emerald-400 transition-all cursor-crosshair">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-faucet-drip"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">3. Buffering</h3>
+                        <p class="text-sm text-slate-500">Washing pith dust with Calcium Nitrate to remove harmful salts.</p>
+                        <div class="absolute inset-0 bg-slate-900 text-white p-6 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center pointer-events-none">
+                            <span class="text-xs font-bold text-emerald-400 uppercase mb-1">Quality Control</span>
+                            <span class="text-sm font-light">Crucial step. If Electrical Conductivity (EC) isn't lowered, export markets reject it.</span>
+                        </div>
+                    </div>
+
+                    <!-- Node 4 -->
+                    <div class="group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:border-emerald-400 transition-all cursor-crosshair">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-cube"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">4. Compaction</h3>
+                        <p class="text-sm text-slate-500">Hydraulic presses form 5kg export-ready cocopeat blocks.</p>
+                        <div class="absolute inset-0 bg-slate-900 text-white p-6 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center pointer-events-none">
+                            <span class="text-xs font-bold text-emerald-400 uppercase mb-1">Output 2</span>
+                            <span class="text-sm font-light">Premium hydroponic soil substitute. Shipped to USA, EU, Japan, Korea.</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JS State-Driven Setup Masterclass -->
+    <section id="masterclass" class="py-24 bg-slate-900 text-white relative">
+        <!-- Abstract Bg -->
+        <div class="absolute top-0 right-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
+            <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-emerald-500 rounded-full blur-[120px]"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="mb-12 gsap-fade-up">
+                <h2 class="text-4xl font-display font-bold mb-4">The Execution Masterclass</h2>
+                <p class="text-slate-400 text-lg max-w-2xl">A detailed, interactive breakdown of operational phases. Click through the phases to reveal critical path actions, machinery specs, and cost parameters.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 bg-slate-800 rounded-3xl border border-slate-700 overflow-hidden shadow-2xl gsap-fade-up">
+                
+                <!-- Left Sidebar: Menu -->
+                <div class="lg:col-span-4 bg-slate-850/50 p-6 border-r border-slate-700" id="stepMenu">
+                    <!-- JS will populate these buttons -->
+                </div>
+
+                <!-- Right Content Area: Dynamic Dashboard -->
+                <div class="lg:col-span-8 p-8 lg:p-12 relative min-h-[500px]">
+                    <div id="stepContent" class="h-full">
+                        <!-- JS will populate this content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advanced 5-Year Financial Simulator -->
+    <section id="simulator" class="py-24 bg-slate-50 relative">
+        <div class="max-w-7xl mx-auto px-4">
+            
+            <div class="text-center mb-16 gsap-fade-up">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 mb-6 shadow-sm">
+                    <i class="fa-solid fa-chart-line text-2xl"></i>
+                </div>
+                <h2 class="text-4xl font-display font-bold text-slate-900 mb-4">5-Year Growth Simulator</h2>
+                <p class="text-slate-500 text-lg max-w-2xl mx-auto">Input your initial parameters to generate a 5-year interactive P&L forecast. Watch the chart respond in real-time to your strategic decisions.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 gsap-fade-up">
+                
+                <!-- Inputs Console -->
+                <div class="lg:col-span-4 bg-white rounded-3xl shadow-xl p-8 border border-slate-100 h-fit">
+                    <h3 class="font-display font-bold text-xl mb-8 border-b pb-4 text-slate-800">Parameters Console</h3>
+                    
+                    <div class="space-y-8">
+                        <!-- Capacity Slider -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-semibold text-slate-600">Annual Capacity <i class="fa-solid fa-circle-info text-slate-300 ml-1 text-xs" title="Metric Tons of Husk processed per year"></i></label>
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-lg text-sm" id="lblCapacity">15,000 MT</span>
+                            </div>
+                            <input type="range" id="simCapacity" min="5000" max="30000" step="1000" value="15000" class="w-full" oninput="runSimulation()">
+                        </div>
+
+                        <!-- Product Mix Slider -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-semibold text-slate-600">Output Focus</label>
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-lg text-sm" id="lblMix">60% Cocopeat</span>
+                            </div>
+                            <input type="range" id="simMix" min="20" max="80" step="5" value="60" class="w-full" oninput="runSimulation()">
+                            <div class="flex justify-between text-xs text-slate-400 mt-2 font-medium">
+                                <span>More Fibre</span>
+                                <span>More Pith</span>
+                            </div>
+                        </div>
+
+                        <!-- Loan Rate Slider -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-3">
+                                <label class="text-sm font-semibold text-slate-600">Bank Loan Interest</label>
+                                <span class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-lg text-sm" id="lblInterest">9.5%</span>
+                            </div>
+                            <input type="range" id="simInterest" min="7" max="15" step="0.5" value="9.5" class="w-full" oninput="runSimulation()">
+                        </div>
+
+                        <!-- Subsidy Toggle -->
+                        <div class="pt-6 border-t border-slate-100">
+                            <label class="flex items-center justify-between cursor-pointer">
+                                <div>
+                                    <span class="block text-sm font-bold text-slate-800">Apply CVY Subsidy</span>
+                                    <span class="block text-xs text-slate-500 mt-1 max-w-[200px]">Deducts 25% from initial CapEx via Coir Board scheme.</span>
+                                </div>
+                                <div class="relative">
+                                    <input type="checkbox" id="simSubsidy" class="sr-only" checked onchange="runSimulation()">
+                                    <div class="block w-14 h-8 rounded-full bg-slate-200 transition-colors toggle-bg border border-slate-300"></div>
+                                    <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform shadow-md"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard & Chart -->
+                <div class="lg:col-span-8 flex flex-col gap-8">
+                    <!-- KPI Cards -->
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 flex flex-col justify-center">
+                            <span class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Initial Setup Cost</span>
+                            <span class="text-3xl font-display font-bold text-slate-900" id="dashCapex">₹ 0</span>
+                        </div>
+                        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 flex flex-col justify-center">
+                            <span class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Yr 1 Net Profit</span>
+                            <span class="text-3xl font-display font-bold text-emerald-600" id="dashProfit">₹ 0</span>
+                        </div>
+                        <div class="bg-emerald-600 rounded-3xl p-6 shadow-lg shadow-emerald-500/20 text-white flex flex-col justify-center relative overflow-hidden">
+                            <i class="fa-solid fa-percent absolute -right-4 -bottom-4 text-7xl text-white opacity-10"></i>
+                            <span class="text-sm font-bold text-emerald-200 uppercase tracking-wider mb-2">Average Margin</span>
+                            <span class="text-4xl font-display font-black" id="dashMargin">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Chart Container -->
+                    <div class="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 flex-grow relative">
+                        <h3 class="font-display font-bold text-lg mb-6 text-slate-800">5-Year Revenue vs Profit Projection</h3>
+                        <div class="relative h-[300px] w-full">
+                            <canvas id="projectionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 py-12 text-center text-slate-500 font-medium">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-center items-center gap-2 mb-6 text-slate-300">
+                <i class="fa-solid fa-leaf text-emerald-500"></i>
+                <span class="font-display font-bold text-2xl">CoirTech<span class="text-emerald-500">OS</span></span>
+            </div>
+            <p class="mb-2">Advanced Agricultural Waste Valorization Blueprint.</p>
+            <p class="text-sm opacity-60">Created dynamically for strategic investment modeling.</p>
+        </div>
+    </footer>
+
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC (Vanilla JS)             -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. System Initialization & Animations ---
+        window.addEventListener('load', () => {
+            // Hide Loader
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
+                
+                // Play Hero Animations
+                gsap.from('.gsap-hero', { y: 30, opacity: 0, duration: 1, stagger: 0.2, ease: 'power3.out' });
+            }, 800);
+        });
+
+        // ScrollTrigger setup for sections
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.gsap-fade-up').forEach(element => {
+            gsap.from(element, {
+                scrollTrigger: { trigger: element, start: "top 85%" },
+                y: 40, opacity: 0, duration: 0.8, ease: 'power2.out'
+            });
+        });
+
+        // --- 2. State-Driven Setup Masterclass Data ---
+        // We store the data as a JSON object to mimic an API response and build the UI dynamically.
+        const masterclassData = [
+            {
+                id: 1,
+                title: "Raw Material Aggregation",
+                icon: "fa-map-location-dot",
+                objective: "Secure monopoly over local husk supply before establishing the plant.",
+                time: "Weeks 1 - 4",
+                machinery: [
+                    { item: "Collection Tractors (Leased)", cost: "Low" },
+                    { item: "Village Storage Sheds", cost: "Low" }
+                ],
+                checklist: [
+                    "Identify 3-5 coconut-dense clusters in target district (e.g., Puri, Odisha).",
+                    "Establish 'Free Debris Clearing' agreements with local farm owners.",
+                    "Set up daily collection routes to minimize transportation fuel costs."
+                ]
+            },
+            {
+                id: 2,
+                title: "Factory & Land Setup",
+                icon: "fa-industry",
+                objective: "Establish the physical footprint designed for heavy vehicular flow.",
+                time: "Weeks 5 - 12",
+                machinery: [
+                    { item: "1-2 Acres Industrial Land", cost: "High (Lease/Buy)" },
+                    { item: "3 Phase Industrial Power Grid", cost: "Medium" }
+                ],
+                checklist: [
+                    "Secure land strictly outside residential zones (dust/noise regulations).",
+                    "Construct concrete drying yards (critical for drying washed pith).",
+                    "Build water storage tanks for the buffering/washing process."
+                ]
+            },
+            {
+                id: 3,
+                title: "Core Milling & Defibering",
+                icon: "fa-gears",
+                objective: "Install the heavy machinery required for Phase 1 extraction.",
+                time: "Weeks 13 - 16",
+                machinery: [
+                    { item: "Husk Crusher (Decorticator)", cost: "₹8L - ₹15L" },
+                    { item: "Rotary Screener (Sifter)", cost: "₹3L - ₹5L" },
+                    { item: "Baling Press (Fibre)", cost: "₹4L - ₹7L" }
+                ],
+                checklist: [
+                    "Apply for Coir Vikas Yojana (CVY) subsidy upon machinery order.",
+                    "Install decorticator to crush shells and extract long bristles.",
+                    "Calibrate screener to perfectly separate brown fibre from pith dust."
+                ]
+            },
+            {
+                id: 4,
+                title: "Pith Buffering & Compaction",
+                icon: "fa-vial-circle-check",
+                objective: "Process the waste dust into an export-grade hydroponic product.",
+                time: "Weeks 17 - 20",
+                machinery: [
+                    { item: "Washing & Buffering Tanks", cost: "₹5L - ₹8L" },
+                    { item: "Hydraulic Cocopeat Block Press", cost: "₹12L - ₹20L" }
+                ],
+                checklist: [
+                    "Wash raw pith with freshwater to remove natural tannins.",
+                    "Apply Calcium Nitrate buffer to replace Sodium (Na) with Calcium (Ca).",
+                    "Test Electrical Conductivity (EC) ensuring it is strictly < 0.5 mS/cm.",
+                    "Compress dried pith into dense 5kg blocks for shipping containers."
+                ]
+            },
+            {
+                id: 5,
+                title: "B2B Sales & Export Scaling",
+                icon: "fa-ship",
+                objective: "Lock in continuous cash flow and prepare for Phase 2 (Carbon).",
+                time: "Month 6 Onwards",
+                machinery: [
+                    { item: "Container Loading Dock", cost: "Medium" },
+                    { item: "Moisture Testing Lab Eqpt.", cost: "Low" }
+                ],
+                checklist: [
+                    "Sign domestic contracts with mattress/rubberized coir manufacturers.",
+                    "Register for IEC (Import Export Code) with Indian Govt.",
+                    "Send buffered block samples to Agri-brokers in Netherlands/USA.",
+                    "Plan Year 2 CapEx for Carbonization Kiln (Activated Carbon expansion)."
+                ]
+            }
+        ];
+
+        // UI Building Logic for Masterclass
+        const menuContainer = document.getElementById('stepMenu');
+        const contentContainer = document.getElementById('stepContent');
+        let currentStepId = 1;
+
+        function renderMasterclassMenu() {
+            menuContainer.innerHTML = masterclassData.map(step => `
+                <button onclick="changeStep(${step.id})" class="step-btn w-full text-left p-4 rounded-xl mb-2 flex items-center gap-4 ${step.id === currentStepId ? 'active text-emerald-900 bg-emerald-50' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'}" id="btn-step-${step.id}">
+                    <div class="step-num w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step.id === currentStepId ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-400'}">
+                        ${step.id}
+                    </div>
+                    <span class="font-semibold">${step.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderMasterclassContent(id) {
+            const data = masterclassData.find(s => s.id === id);
+            
+            // Generate Machinery HTML
+            const machineryHTML = data.machinery.map(m => `
+                <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 flex justify-between items-center text-sm">
+                    <span class="text-slate-300"><i class="fa-solid fa-wrench text-slate-500 mr-2"></i> ${m.item}</span>
+                    <span class="text-emerald-400 font-bold bg-emerald-400/10 px-2 py-1 rounded">${m.cost}</span>
+                </div>
+            `).join('');
+
+            // Generate Checklist HTML with staggered animation delays
+            const checklistHTML = data.checklist.map((item, index) => `
+                <li class="checklist-item flex items-start gap-3 text-slate-300" style="animation-delay: ${index * 0.15}s">
+                    <i class="fa-regular fa-square-check text-emerald-500 mt-1"></i>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            // Fade out current content, then inject new, then fade in
+            gsap.to(contentContainer, { opacity: 0, duration: 0.2, onComplete: () => {
+                contentContainer.innerHTML = `
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid ${data.icon}"></i>
+                        </div>
+                        <div>
+                            <span class="text-emerald-500 font-bold text-sm tracking-widest uppercase">Phase ${data.id} • ${data.time}</span>
+                            <h3 class="text-3xl font-display font-bold text-white">${data.title}</h3>
+                        </div>
+                    </div>
+                    
+                    <p class="text-lg text-slate-300 mb-8 border-l-2 border-emerald-500 pl-4 py-1 italic">
+                        " ${data.objective} "
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-display font-bold text-white mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-gears text-slate-500"></i> Required Hardware
+                            </h4>
+                            <div class="space-y-3">
+                                ${machineryHTML}
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-display font-bold text-white mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-slate-500"></i> Execution Checklist
+                            </h4>
+                            <ul class="space-y-4">
+                                ${checklistHTML}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                gsap.to(contentContainer, { opacity: 1, duration: 0.3 });
+            }});
+        }
+
+        function changeStep(id) {
+            currentStepId = id;
+            renderMasterclassMenu();
+            renderMasterclassContent(id);
+        }
+
+        // Initialize Masterclass
+        renderMasterclassMenu();
+        renderMasterclassContent(1);
+
+
+        // --- 3. Advanced 5-Year Financial Simulator Engine (Chart.js) ---
+        const fmtINR = (num) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num);
+
+        let projectionChartInstance = null;
+
+        function initChart() {
+            const ctx = document.getElementById('projectionChart').getContext('2d');
+            Chart.defaults.color = '#64748b';
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+            
+            projectionChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5'],
+                    datasets: [
+                        {
+                            label: 'Total Revenue (₹)',
+                            data: [0,0,0,0,0],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#10b981',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Net Profit (₹)',
+                            data: [0,0,0,0,0],
+                            borderColor: '#0f172a',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            titleFont: { size: 14, family: "'Space Grotesk'" },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + fmtINR(context.raw);
+                                }
+                            }
+                        },
+                        legend: { position: 'top', align: 'end' }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+                            ticks: { callback: function(value) { return '₹' + (value/10000000).toFixed(1) + 'Cr'; } }
+                        },
+                        x: { grid: { display: false, drawBorder: false } }
+                    }
+                }
+            });
+        }
+
+        function runSimulation() {
+            // Get Inputs
+            const capacity = parseInt(document.getElementById('simCapacity').value);
+            const mixPercent = parseInt(document.getElementById('simMix').value);
+            const loanRate = parseFloat(document.getElementById('simInterest').value) / 100;
+            const applySubsidy = document.getElementById('simSubsidy').checked;
+
+            // Update Input UI Labels
+            document.getElementById('lblCapacity').innerText = capacity.toLocaleString() + ' MT';
+            document.getElementById('lblMix').innerText = mixPercent + '% Cocopeat';
+            document.getElementById('lblInterest').innerText = (loanRate * 100).toFixed(1) + '%';
+
+            // Constants & Prices (Simulated Market Data)
+            const pithPrice = 14500; // per MT
+            const fibrePrice = 21000; // per MT
+            const baseOpExPerMT = 11800; // raw material, power, labor
+
+            // Array Generators for 5 years
+            let revenues = [];
+            let profits = [];
+            let margins = [];
+
+            // Calculate Base CapEx
+            let capEx = 6000000 + (capacity * 950); 
+            if (applySubsidy) capEx = capEx * 0.75; // 25% Subsidy
+            
+            // Assume 60% of CapEx is funded via Bank Loan
+            const loanAmount = capEx * 0.60;
+            const annualLoanPayment = (loanAmount * loanRate) / (1 - Math.pow(1 + loanRate, -5)); // 5 yr amortized
+
+            // 5 Year Loop with assumed efficiency scaling
+            for (let i = 1; i <= 5; i++) {
+                // Efficiency: Yr 1 (70%), Yr 2 (85%), Yr 3-5 (100%)
+                const efficiency = i === 1 ? 0.70 : (i === 2 ? 0.85 : 1.0);
+                const actualCapacity = capacity * efficiency;
+
+                // Revenue Calc
+                const pithRev = actualCapacity * (mixPercent/100) * pithPrice;
+                const fibreRev = actualCapacity * ((100-mixPercent)/100) * fibrePrice;
+                // Add 5% price inflation per year
+                const totalRev = (pithRev + fibreRev) * Math.pow(1.05, i-1);
+                
+                // OpEx Calc (also inflating 4% per year)
+                const totalOpex = (actualCapacity * baseOpExPerMT) * Math.pow(1.04, i-1);
+                
+                // Profit Calc (Revenue - OpEx - Loan Payment)
+                const netProfit = totalRev - totalOpex - annualLoanPayment;
+                
+                revenues.push(totalRev);
+                profits.push(netProfit);
+                margins.push(netProfit / totalRev);
+            }
+
+            // Update Dashboards
+            document.getElementById('dashCapex').innerText = fmtINR(capEx);
+            document.getElementById('dashProfit').innerText = fmtINR(profits[0]);
+            
+            // Calculate Average Margin
+            const avgMargin = (margins.reduce((a, b) => a + b, 0) / margins.length) * 100;
+            const marginEl = document.getElementById('dashMargin');
+            marginEl.innerText = avgMargin.toFixed(1) + '%';
+            
+            // Visual feedback on margin color
+            if(avgMargin > 20) { marginEl.className = "text-4xl font-display font-black text-white"; }
+            else if(avgMargin > 10) { marginEl.className = "text-4xl font-display font-black text-amber-300"; }
+            else { marginEl.className = "text-4xl font-display font-black text-red-300"; }
+
+            // Update Chart
+            if (!projectionChartInstance) initChart();
+            projectionChartInstance.data.datasets[0].data = revenues;
+            projectionChartInstance.data.datasets[1].data = profits;
+            projectionChartInstance.update();
+        }
+
+        // Add CSS for Toggle Switch
+        const style = document.createElement('style');
+        style.innerHTML = `
+            input:checked ~ .toggle-bg { background-color: #10b981; border-color: #10b981; }
+            input:checked ~ .dot { transform: translateX(1.5rem); }
+        `;
+        document.head.appendChild(style);
+
+        // Run initially
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            runSimulation();
+        });
+
+    </script>
+</body>
+</html>
